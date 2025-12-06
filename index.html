@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Quiz Studio – Chapter-wise & Overall Quizzes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-2: #020617;
+      --card: #020617;
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.18);
+      --accent-strong: rgba(79, 70, 229, 0.95);
+      --text: #e5e7eb;
+      --text-soft: #9ca3af;
+      --border: rgba(148, 163, 184, 0.4);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius-lg: 18px;
+      --shadow-soft: 0 18px 42px rgba(15, 23, 42, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+      "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 45%, #000 100%);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.98));
+      border-radius: 30px;
+      padding: 22px 22px 26px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(24px);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 0 0, #8b5cf6, #22d3ee);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: white;
+      box-shadow: 0 0 32px rgba(129, 140, 248, 0.7);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: .03em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .top-badge {
+      border-radius: 999px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: radial-gradient(circle at top left, rgba(148, 163, 248, 0.2), transparent);
+      color: var(--text-soft);
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, .9);
+    }
+
+    nav {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .nav-btn {
+      border-radius: 999px;
+      padding: 6px 11px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-soft);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .nav-btn.active {
+      border-color: rgba(129, 140, 248, 0.9);
+      background: rgba(79, 70, 229, 0.2);
+      color: #e5e7ff;
+    }
+
+    .nav-btn span.icon {
+      font-size: 13px;
+    }
+
+    main {
+      margin-top: 18px;
+    }
+
+    section[data-page] {
+      display: none;
+    }
+
+    section[data-page].active {
+      display: block;
+    }
+
+    .home-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.55fr) minmax(0, 0.45fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .home-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 1));
+      border-radius: var(--radius-lg);
+      padding: 14px 16px 16px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+    }
+
+    .card-header {
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #cbd5f5;
+    }
+
+    .card-subtitle {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .pill {
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 4px 8px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .pill-strong {
+      border-color: rgba(79, 70, 229, 0.9);
+      background: rgba(79, 70, 229, 0.2);
+      color: #c7d2fe;
+    }
+
+    .home-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .mode-card {
+      border-radius: 18px;
+      border: 1px solid rgba(75, 85, 99, 0.9);
+      padding: 12px;
+      background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.3), rgba(15, 23, 42, 0.96));
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border 0.15s ease;
+    }
+
+    .mode-card.overall {
+      background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.24), rgba(15, 23, 42, 0.96));
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 22px 45px rgba(15, 23, 42, 0.9);
+      border-color: rgba(129, 140, 248, 0.9);
+    }
+
+    .mode-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-title span.icon {
+      font-size: 18px;
+    }
+
+    .mode-desc {
+      font-size: 12px;
+      margin-top: 4px;
+      color: var(--text-soft);
+    }
+
+    .mode-meta {
+      font-size: 11px;
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-row {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-soft);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      border-radius: 999px;
+      padding: 4px 8px;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .mini-heading {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: rgba(148, 163, 184, 0.9);
+      margin-top: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .input-row > div {
+      flex: 1;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      max-height: 260px;
+    }
+
+    .helper {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+      margin-right: 6px;
+    }
+
+    .list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .list-item {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .list-item span {
+      color: #e5e7eb;
+    }
+
+    .list-item small {
+      color: var(--text-soft);
+      font-size: 10px;
+    }
+
+    button {
+      border-radius: 999px;
+      padding: 9px 14px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: radial-gradient(circle at top left, var(--accent-strong), #22d3ee);
+      color: white;
+      box-shadow: 0 16px 30px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 20px 40px rgba(56, 189, 248, 0.55);
+    }
+
+    .btn-secondary {
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-soft);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-1px);
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+
+    .loading {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #e0f2fe;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(56, 189, 248, 0.85);
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(56, 189, 248, 0.3);
+      border-top-color: #38bdf8;
+      animation: spin 0.65s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-msg {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.7);
+      border-radius: 9px;
+      padding: 6px 9px;
+      border: 1px solid rgba(248, 113, 113, 0.85);
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-soft);
+    }
+
+    .badge-strong {
+      border-color: rgba(79, 70, 229, 0.9);
+      color: #c7d2fe;
+      background: rgba(79, 70, 229, 0.18);
+    }
+
+    .workspace-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.53fr) minmax(0, 0.47fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .workspace-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .quiz-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e5e7ff;
+    }
+
+    .quiz-meta {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .quiz-score {
+      font-size: 11px;
+      color: #bbf7d0;
+    }
+
+    .question-text {
+      font-size: 14px;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.98);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      transition: background 0.12s ease, border 0.12s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(.locked) {
+      background: rgba(15, 23, 42, 1);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.locked {
+      cursor: default;
+      opacity: 0.96;
+    }
+
+    .option-btn.correct {
+      border-color: rgba(34, 197, 94, 0.9);
+      background: rgba(22, 163, 74, 0.18);
+    }
+
+    .option-btn.incorrect {
+      border-color: rgba(248, 113, 113, 0.9);
+      background: rgba(185, 28, 28, 0.18);
+    }
+
+    .opt-label {
+      font-weight: 600;
+      color: #a5b4fc;
+      min-width: 18px;
+    }
+
+    .opt-text {
+      flex: 1;
+    }
+
+    .explanation {
+      font-size: 11px;
+      color: #a5b4fc;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px dashed rgba(129, 140, 248, 0.8);
+      margin-bottom: 9px;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      font-size: 11px;
+      color: var(--text-soft);
+      padding: 10px 9px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+    }
+
+    footer {
+      margin-top: 14px;
+      font-size: 10px;
+      color: var(--text-soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    footer a {
+      color: #93c5fd;
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(147, 197, 253, 0.6);
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <!-- TOP -->
+  <header>
+    <div>
+      <div class="brand">
+        <div class="logo">QS</div>
+        <div>
+          <h1>AI Quiz Studio</h1>
+          <p class="subtitle">Chapter-wise & overall quizzes – in one lightweight app</p>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-btn active" data-goto="home">
+          <span class="icon">🏠</span> Home
+        </button>
+        <button class="nav-btn" data-goto="workspace">
+          <span class="icon">🧪</span> Workspace
+        </button>
+      </nav>
+    </div>
+    <div class="top-badge">
+      <div class="dot-live"></div>
+      <span>Powered by OpenAI · Client-side demo (single HTML file)</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE: HOME / MODE SELECTION -->
+    <section data-page="home" class="active">
+      <div class="home-layout">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Start here</div>
+            <div class="card-subtitle">
+              Pick how you want students to practice – chapter-wise for focused revision, or overall mixed for exam simulation.
+            </div>
+          </div>
+
+          <div class="home-card-grid">
+            <div class="mode-card" id="cardChapterMode">
+              <div class="mode-title">
+                <span class="icon">📚</span>
+                Chapter-wise Quiz
+              </div>
+              <div class="mode-desc">
+                Perfect when you’ve just finished a chapter. Questions stay strictly within that topic so students can master it.
+              </div>
+              <div class="mode-meta">
+                <span class="pill">Targeted practice</span>
+                <span class="pill">Great for coaching classes</span>
+                <span class="pill">Board exam style</span>
+              </div>
+            </div>
+
+            <div class="mode-card overall" id="cardOverallMode">
+              <div class="mode-title">
+                <span class="icon">🎯</span>
+                Overall / Mixed Quiz
+              </div>
+              <div class="mode-desc">
+                Mix questions from all added chapters. Use this as a mock test to simulate exam pressure and coverage.
+              </div>
+              <div class="mode-meta">
+                <span class="pill">Full syllabus</span>
+                <span class="pill">Randomized questions</span>
+                <span class="pill">Higher order thinking</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-pill">
+              Designed to be embedded into your own website later – API ready.
+            </div>
+            <div class="stat-pill">
+              Output is MCQ + answer + explanation, similar to your study modules.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">What this app does</div>
+            <div class="card-subtitle">
+              Think of it like a mini “quiz software” in the browser. You control the content, AI only generates questions from what you give.
+            </div>
+          </div>
+
+          <div class="mini-heading">Flow</div>
+          <ul style="font-size: 12px; margin: 6px 0 10px 18px; color: var(--text-soft);">
+            <li>Go to <strong>Workspace</strong>.</li>
+            <li>Paste chapter content (from PDF / notes).</li>
+            <li>Choose chapter-wise or overall quiz.</li>
+            <li>Set question count & difficulty.</li>
+            <li>Click <strong>Generate Quiz</strong> → Play instantly.</li>
+          </ul>
+
+          <div class="mini-heading">OpenAI note</div>
+          <p style="font-size: 11px; color: var(--text-soft); margin-top: 4px;">
+            This demo calls the OpenAI Chat Completions API <strong>directly from the browser</strong>,
+            so you’ll paste your API key only for personal testing.<br />
+            In real production, you must hide the key on a backend server.
+          </p>
+
+          <div style="margin-top: 10px; display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-primary" id="goWorkspaceFromHome">
+              🚀 Go to Workspace
+            </button>
+            <span class="badge">
+              Current mode: <strong id="modeBadgeText">Not selected (defaults to Chapter-wise)</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: WORKSPACE / FULL SOFTWARE FEEL -->
+    <section data-page="workspace">
+      <div class="workspace-layout">
+        <!-- LEFT: SETUP -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Workspace · Setup</div>
+            <div class="card-subtitle">
+              Configure AI, add chapters, and choose whether this run is chapter-wise or overall.
+            </div>
+          </div>
+
+          <!-- API & MODEL -->
+          <div class="input-row">
+            <div>
+              <label for="apiKey">
+                OpenAI API Key <span class="danger">*</span>
+              </label>
+              <input type="password" id="apiKey" placeholder="sk-************************" />
+              <div class="helper">
+                For demo only. Don’t use this pattern on a public site – keep real keys on backend.
+              </div>
+            </div>
+          </div>
+          <div class="input-row">
+            <div>
+              <label for="modelSelect">Model</label>
+              <select id="modelSelect">
+                <option value="gpt-4.1-mini">gpt-4.1-mini (fast · cheap)</option>
+                <option value="gpt-4.1">gpt-4.1</option>
+                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                <option value="gpt-5.1">gpt-5.1 (flagship)</option>
+              </select>
+            </div>
+            <div>
+              <label>Mode</label>
+              <span class="pill pill-strong">
+                JSON-only MCQ quiz output
+              </span>
+              <div class="helper">Safe to plug into your own UI later.</div>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid rgba(51,65,85,0.95);margin:10px 0;" />
+
+          <!-- QUIZ MODE -->
+          <div class="input-row">
+            <div>
+              <label>Quiz Type (for this run)</label>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-secondary btn-small" id="modeBtnChapter">
+                  📚 Chapter-wise
+                </button>
+                <button class="btn-secondary btn-small" id="modeBtnOverall">
+                  🎯 Overall / Mixed
+                </button>
+              </div>
+              <div class="helper">
+                This is the same choice as on the Home page. You can switch anytime.
+              </div>
+            </div>
+            <div style="align-self:flex-end;">
+              <span class="badge" id="currentModeDisplay">
+                Current: Chapter-wise
+              </span>
+            </div>
+          </div>
+
+          <!-- CHAPTER ENTRY -->
+          <div class="mini-heading">Chapters</div>
+          <div style="margin-top:4px;">
+            <label for="chapterName">Chapter name</label>
+            <input
+              type="text"
+              id="chapterName"
+              placeholder="e.g., Chapter 1 – Supply under GST"
+            />
+          </div>
+          <div style="margin-top:6px;">
+            <label for="chapterContent">
+              Chapter content <span class="danger">*</span>
+            </label>
+            <textarea
+              id="chapterContent"
+              placeholder="Paste the text from your PDF / ICAI module / notes here…"
+            ></textarea>
+            <div class="helper">
+              Tip: Paste one chapter at a time. You can add multiple chapters and then generate an overall quiz.
+            </div>
+          </div>
+          <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <button class="btn-secondary" id="addChapterBtn">
+              ➕ Add / Update Chapter
+            </button>
+            <div class="status-bar">
+              <span><span class="status-dot"></span><span id="chapterCountText">0 chapters added</span></span>
+            </div>
+          </div>
+          <div class="list" id="chapterList"></div>
+
+          <hr style="border:none;border-top:1px solid rgba(51,65,85,0.95);margin:12px 0;" />
+
+          <!-- QUIZ SETTINGS -->
+          <div class="card-header" style="margin-bottom:6px;">
+            <div class="card-title">Quiz settings</div>
+            <div class="card-subtitle">
+              Chapter-wise uses only one chapter; Overall uses all added chapters.
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div>
+              <label for="chapterSelect">Chapter (for chapter-wise)</label>
+              <select id="chapterSelect">
+                <option value="">No chapters yet</option>
+              </select>
+            </div>
+            <div>
+              <label for="questionCount">Number of questions</label>
+              <input type="number" id="questionCount" min="5" max="40" value="10" />
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div>
+              <label for="difficultyMode">Difficulty mix</label>
+              <select id="difficultyMode">
+                <option value="mixed">Mixed (Easy + Medium + HOT)</option>
+                <option value="easy">Mostly Easy</option>
+                <option value="medium">Mostly Medium</option>
+                <option value="hot">HOT focus</option>
+              </select>
+            </div>
+            <div style="align-self:flex-end;">
+              <button class="btn-primary" id="generateBtn">
+                ⚙️ Generate Quiz
+              </button>
+            </div>
+          </div>
+
+          <div id="leftStatusZone"></div>
+        </div>
+
+        <!-- RIGHT: QUIZ PLAYER -->
+        <div class="card">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div class="card-title">Quiz Player</div>
+              <div class="card-subtitle">
+                Answer MCQs, see instant feedback and total score.
+              </div>
+            </div>
+            <span class="badge badge-strong" id="quizMetaBadge">No quiz loaded</span>
+          </div>
+
+          <div id="quizContainer">
+            <div class="empty-state" id="emptyState">
+              No quiz yet. Add chapters on the left, set options and click
+              <strong>“Generate Quiz”</strong>.
+            </div>
+
+            <div id="quizContent" style="display:none;">
+              <div class="quiz-header">
+                <div>
+                  <div class="quiz-title" id="quizTitle"></div>
+                  <div class="quiz-meta">
+                    Question <span id="currentIndex">1</span> of
+                    <span id="totalQuestions">0</span>
+                  </div>
+                </div>
+                <div class="quiz-score">
+                  Score: <span id="scoreDisplay">0</span>
+                </div>
+              </div>
+
+              <div class="question-text" id="questionText"></div>
+              <div class="options" id="optionsContainer"></div>
+
+              <div class="explanation" id="explanationBox" style="display:none;"></div>
+
+              <div class="nav-row">
+                <div class="nav-group">
+                  <button class="btn-secondary btn-small" id="prevBtn">
+                    ⬅ Prev
+                  </button>
+                  <button class="btn-secondary btn-small" id="nextBtn">
+                    Next ➡
+                  </button>
+                </div>
+                <div class="nav-group">
+                  <button class="btn-secondary btn-small" id="showExplanationBtn">
+                    💡 Show Explanation
+                  </button>
+                  <button class="btn-secondary btn-small" id="resetQuizBtn">
+                    🔁 Reset
+                  </button>
+                </div>
+              </div>
+
+              <div id="quizErrorZone"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+      <span>
+        Reminder: this is a single-file demo. In production, move API calls to a secure backend.
+      </span>
+      <span>
+        Mode: <span id="footerModeText">Chapter-wise</span> · Chapters added: <span id="footerChapterCount">0</span>
+      </span>
+  </footer>
+</div>
+
+<script>
+  // -------------- ROUTING / MULTI-PAGE FEEL -------------- //
+  const pages = document.querySelectorAll("section[data-page]");
+  const navButtons = document.querySelectorAll(".nav-btn");
+
+  function showPage(page) {
+    pages.forEach(sec => {
+      sec.classList.toggle("active", sec.getAttribute("data-page") === page);
+    });
+    navButtons.forEach(btn =>
+      btn.classList.toggle("active", btn.getAttribute("data-goto") === page)
+    );
+    if (page === "workspace") {
+      window.location.hash = "#workspace";
+    } else {
+      window.location.hash = "#home";
+    }
+  }
+
+  navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const page = btn.getAttribute("data-goto");
+      showPage(page);
+    });
+  });
+
+  // Landing cards -> mode + workspace
+  const cardChapterMode = document.getElementById("cardChapterMode");
+  const cardOverallMode = document.getElementById("cardOverallMode");
+  const goWorkspaceFromHome = document.getElementById("goWorkspaceFromHome");
+  const modeBadgeText = document.getElementById("modeBadgeText");
+
+  let quizMode = "chapter"; // "chapter" or "mixed"
+
+  function setMode(newMode) {
+    quizMode = newMode;
+    const modeLabel = newMode === "chapter" ? "Chapter-wise" : "Overall / Mixed";
+    document.getElementById("currentModeDisplay").textContent = "Current: " + modeLabel;
+    document.getElementById("footerModeText").textContent = modeLabel;
+    modeBadgeText.textContent = "Selected: " + modeLabel;
+  }
+
+  cardChapterMode.addEventListener("click", () => {
+    setMode("chapter");
+    showPage("workspace");
+  });
+
+  cardOverallMode.addEventListener("click", () => {
+    setMode("mixed");
+    showPage("workspace");
+  });
+
+  goWorkspaceFromHome.addEventListener("click", () => {
+    if (quizMode !== "chapter" && quizMode !== "mixed") {
+      quizMode = "chapter";
+    }
+    if (!modeBadgeText.textContent.startsWith("Selected")) {
+      modeBadgeText.textContent = "Selected: Chapter-wise";
+    }
+    showPage("workspace");
+  });
+
+  // If URL already has hash
+  if (location.hash === "#workspace") {
+    showPage("workspace");
+  } else {
+    showPage("home");
+  }
+
+  // -------------- CORE QUIZ LOGIC -------------- //
+  const SYSTEM_PROMPT =
+    "You are an AI Quiz Generator for a study website. " +
+    "You read the chapter content provided by the user and generate quizzes in two formats: " +
+    "1) Chapter-wise Practice Questions, 2) Mixed Random Questions from all chapters.\\n\\n" +
+    "Rules for Quiz Creation:\\n" +
+    "- Questions must strictly be based on the content provided.\\n" +
+    "- Include a mix of Easy, Medium, and Higher-Order Thinking (HOT) questions unless told otherwise.\\n" +
+    "- For each question, provide: Question text, 4 Options (A, B, C, D), Correct Answer (A/B/C/D), and a Short Explanation (1–2 lines).\\n" +
+    "- Avoid repeating questions.\\n" +
+    "- Follow tone & difficulty similar to board exams.\\n" +
+    "- Output must be STRICTLY valid JSON with this structure and nothing else:\\n" +
+    "{\\n  \\"quizTitle\\": \\"string\\",\\n  \\"questions\\": [\\n    {\\n      \\"question\\": \\"string\\",\\n      \\"options\\": [\\"A. ...\\", \\"B. ...\\", \\"C. ...\\", \\"D. ...\\"],\\n      \\"correctAnswer\\": \\"A|B|C|D\\",\\n      \\"explanation\\": \\"string\\"\\n    }\\n  ]\\n}";
+
+  const chapters = []; // {name, content}
+  let currentQuiz = null;
+  let currentIndex = 0;
+  let score = 0;
+  const answered = new Map();
+
+  // DOM refs
+  const apiKeyInput = document.getElementById("apiKey");
+  const modelSelect = document.getElementById("modelSelect");
+  const chapterNameInput = document.getElementById("chapterName");
+  const chapterContentInput = document.getElementById("chapterContent");
+  const addChapterBtn = document.getElementById("addChapterBtn");
+  const chapterList = document.getElementById("chapterList");
+  const chapterSelect = document.getElementById("chapterSelect");
+  const chapterCountText = document.getElementById("chapterCountText");
+  const footerChapterCount = document.getElementById("footerChapterCount");
+
+  const questionCountInput = document.getElementById("questionCount");
+  const difficultyModeSelect = document.getElementById("difficultyMode");
+  const generateBtn = document.getElementById("generateBtn");
+  const leftStatusZone = document.getElementById("leftStatusZone");
+
+  const quizMetaBadge = document.getElementById("quizMetaBadge");
+  const emptyState = document.getElementById("emptyState");
+  const quizContent = document.getElementById("quizContent");
+  const quizTitleEl = document.getElementById("quizTitle");
+  const currentIndexEl = document.getElementById("currentIndex");
+  const totalQuestionsEl = document.getElementById("totalQuestions");
+  const scoreDisplay = document.getElementById("scoreDisplay");
+  const questionTextEl = document.getElementById("questionText");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const explanationBox = document.getElementById("explanationBox");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const showExplanationBtn = document.getElementById("showExplanationBtn");
+  const resetQuizBtn = document.getElementById("resetQuizBtn");
+  const quizErrorZone = document.getElementById("quizErrorZone");
+
+  const modeBtnChapter = document.getElementById("modeBtnChapter");
+  const modeBtnOverall = document.getElementById("modeBtnOverall");
+
+  function updateModeButtons() {
+    if (quizMode === "chapter") {
+      modeBtnChapter.classList.add("pill-strong");
+      modeBtnOverall.classList.remove("pill-strong");
+    } else {
+      modeBtnOverall.classList.add("pill-strong");
+      modeBtnChapter.classList.remove("pill-strong");
+    }
+  }
+
+  modeBtnChapter.addEventListener("click", () => {
+    setMode("chapter");
+    updateModeButtons();
+  });
+
+  modeBtnOverall.addEventListener("click", () => {
+    setMode("mixed");
+    updateModeButtons();
+  });
+
+  function showLeftStatus(html) {
+    leftStatusZone.innerHTML = html || "";
+  }
+
+  function showQuizError(msg) {
+    quizErrorZone.innerHTML = msg ? '<div class="error-msg">' + msg + "</div>" : "";
+  }
+
+  function sanitizeJsonFromModel(text) {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start !== -1 && end !== -1 && end > start) {
+      return text.slice(start, end + 1);
+    }
+    return text;
+  }
+
+  function updateChapterUI() {
+    chapterList.innerHTML = "";
+    chapterSelect.innerHTML = "";
+
+    if (chapters.length === 0) {
+      chapterSelect.innerHTML = '<option value="">No chapters yet</option>';
+      chapterCountText.textContent = "0 chapters added";
+      footerChapterCount.textContent = "0";
+      return;
+    }
+
+    chapters.forEach((ch, idx) => {
+      const el = document.createElement("div");
+      el.className = "list-item";
+      el.innerHTML =
+        "<span>" + ch.name + "</span>" +
+        '<small> · ' +
+        ch.content.trim().split(/\s+/).length +
+        " words</small>";
+      el.addEventListener("click", () => {
+        chapterNameInput.value = ch.name;
+        chapterContentInput.value = ch.content;
+      });
+      chapterList.appendChild(el);
+    });
+
+    chapters.forEach((ch, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx.toString();
+      opt.textContent = ch.name || "Chapter " + (idx + 1);
+      chapterSelect.appendChild(opt);
+    });
+
+    chapterCountText.textContent =
+      chapters.length + (chapters.length === 1 ? " chapter added" : " chapters added");
+    footerChapterCount.textContent = String(chapters.length);
+  }
+
+  function resetQuizState() {
+    currentQuiz = null;
+    currentIndex = 0;
+    score = 0;
+    answered.clear();
+    quizTitleEl.textContent = "";
+    questionTextEl.textContent = "";
+    optionsContainer.innerHTML = "";
+    explanationBox.style.display = "none";
+    explanationBox.textContent = "";
+    scoreDisplay.textContent = "0";
+    currentIndexEl.textContent = "0";
+    totalQuestionsEl.textContent = "0";
+    quizErrorZone.innerHTML = "";
+    quizMetaBadge.textContent = "No quiz loaded";
+    emptyState.style.display = "block";
+    quizContent.style.display = "none";
+  }
+
+  function renderQuizQuestion() {
+    if (!currentQuiz || !Array.isArray(currentQuiz.questions) || currentQuiz.questions.length === 0) {
+      resetQuizState();
+      return;
+    }
+
+    const total = currentQuiz.questions.length;
+    if (currentIndex < 0) currentIndex = 0;
+    if (currentIndex >= total) currentIndex = total - 1;
+
+    const qObj = currentQuiz.questions[currentIndex];
+    const options = qObj.options || [];
+    const correct = (qObj.correctAnswer || "").trim().toUpperCase();
+
+    quizTitleEl.textContent = currentQuiz.quizTitle || "Generated Quiz";
+    currentIndexEl.textContent = (currentIndex + 1).toString();
+    totalQuestionsEl.textContent = total.toString();
+    questionTextEl.textContent = qObj.question || "";
+    scoreDisplay.textContent = score.toString();
+
+    optionsContainer.innerHTML = "";
+    explanationBox.style.display = "none";
+    explanationBox.textContent = qObj.explanation || "";
+
+    const alreadySelected = answered.get(currentIndex);
+
+    options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      const optionLetter = ["A", "B", "C", "D"][idx] || "?";
+
+      let labelText = optionLetter;
+      let bodyText = opt;
+      const m = opt.match(/^\s*([A-Da-d])\s*[\.\)]\s*(.*)$/);
+      if (m) {
+        labelText = m[1].toUpperCase();
+        bodyText = m[2];
+      }
+
+      btn.innerHTML =
+        '<div class="opt-label">' + labelText + '.</div>' +
+        '<div class="opt-text">' + bodyText + "</div>";
+
+      btn.addEventListener("click", () => {
+        if (answered.has(currentIndex)) return;
+
+        answered.set(currentIndex, labelText);
+        if (labelText === correct) {
+          score++;
+        }
+        scoreDisplay.textContent = score.toString();
+
+        const allButtons = optionsContainer.querySelectorAll(".option-btn");
+        allButtons.forEach(b => {
+          const lbl = b.querySelector(".opt-label");
+          const letter = lbl ? lbl.textContent.replace(".", "").trim().toUpperCase() : "";
+          b.classList.add("locked");
+          if (letter === correct) {
+            b.classList.add("correct");
+          }
+          if (letter === labelText && letter !== correct) {
+            b.classList.add("incorrect");
+          }
+        });
+      });
+
+      if (alreadySelected) {
+        btn.classList.add("locked");
+        const letter = labelText;
+        if (letter === correct) btn.classList.add("correct");
+        if (letter === alreadySelected && letter !== correct) {
+          btn.classList.add("incorrect");
+        }
+      }
+
+      optionsContainer.appendChild(btn);
+    });
+
+    prevBtn.disabled = currentIndex === 0;
+    nextBtn.disabled = currentIndex === total - 1;
+  }
+
+  // Add / update chapter
+  addChapterBtn.addEventListener("click", () => {
+    const name = chapterNameInput.value.trim() || "Chapter " + (chapters.length + 1);
+    const content = chapterContentInput.value.trim();
+    if (!content) {
+      alert("Please paste some chapter content before adding.");
+      return;
+    }
+
+    const existingIndex = chapters.findIndex(c => c.name === name);
+    if (existingIndex >= 0) {
+      chapters[existingIndex].content = content;
+    } else {
+      chapters.push({ name, content });
+    }
+
+    chapterNameInput.value = "";
+    chapterContentInput.value = "";
+    updateChapterUI();
+    showLeftStatus(
+      '<div class="loading"><div class="spinner"></div><span>Chapter list updated. You can now generate a quiz.</span></div>'
+    );
+    setTimeout(() => showLeftStatus(""), 2000);
+  });
+
+  // Generate quiz (chapter-wise or mixed depending on quizMode)
+  generateBtn.addEventListener("click", async () => {
+    const apiKey = apiKeyInput.value.trim();
+    if (!apiKey) {
+      alert("Please paste your OpenAI API key first.");
+      return;
+    }
+    if (chapters.length === 0) {
+      alert("Please add at least one chapter first.");
+      return;
+    }
+
+    const questionCount = parseInt(questionCountInput.value, 10) || 10;
+    const difficultyMode = difficultyModeSelect.value;
+
+    let usedChapters = [];
+    let quizLabel = "";
+
+    if (quizMode === "chapter") {
+      const idx = chapterSelect.value !== "" ? parseInt(chapterSelect.value, 10) : -1;
+      if (idx < 0 || !chapters[idx]) {
+        alert("Please select a chapter for chapter-wise quiz.");
+        return;
+      }
+      usedChapters = [chapters[idx]];
+      quizLabel = "Chapter-wise: " + (chapters[idx].name || "Selected Chapter");
+    } else {
+      usedChapters = chapters.slice();
+      quizLabel = "Overall / Mixed from all chapters";
+    }
+
+    const difficultyTextMap = {
+      mixed: "Include a balanced mix of Easy, Medium and HOT questions.",
+      easy: "Focus mostly on Easy questions with a few Medium, no intense HOT questions.",
+      medium: "Focus mostly on Medium questions with some Easy and few HOT.",
+      hot: "Focus strongly on HOT (Higher Order Thinking) questions with only a few Easy/Medium."
+    };
+
+    const userPrompt =
+      "You will receive one or more chapters of exam-style study content. " +
+      "Based only on that, create a quiz in the required JSON format.\\n\\n" +
+      "Quiz request:\\n" +
+      "- Quiz type: " + (quizMode === "chapter" ? "Chapter-wise" : "Mixed (all chapters)") + "\\n" +
+      "- Desired number of questions: " + questionCount + "\\n" +
+      "- Difficulty mode: " + difficultyMode + "\\n" +
+      "- Difficulty instructions: " + difficultyTextMap[difficultyMode] + "\\n\\n" +
+      "Chapters (JSON):\\n" +
+      JSON.stringify(
+        usedChapters.map((c, i) => ({
+          index: i,
+          name: c.name,
+          content: c.content
+        })),
+        null,
+        2
+      );
+
+    resetQuizState();
+    updateModeButtons();
+
+    showLeftStatus(
+      '<div class="loading"><div class="spinner"></div><span>Talking to OpenAI… generating your quiz.</span></div>'
+    );
+    generateBtn.disabled = true;
+    showQuizError("");
+
+    try {
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: modelSelect.value,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: userPrompt }
+          ],
+          temperature: 0.7
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        console.error("API error:", errText);
+        showLeftStatus("");
+        showQuizError(
+          "OpenAI API error: " +
+          res.status +
+          " – check key / billing / model. See console for full response."
+        );
+        return;
+      }
+
+      const data = await res.json();
+      const rawContent = (data.choices?.[0]?.message?.content || "").trim();
+      console.log("Raw model response:", rawContent);
+
+      const jsonText = sanitizeJsonFromModel(rawContent);
+      let parsed;
+      try {
+        parsed = JSON.parse(jsonText);
+      } catch (e) {
+        console.error("JSON parse error:", e, jsonText);
+        showQuizError(
+          "Could not parse quiz JSON. Check console for details. Try again or reduce chapter size."
+        );
+        showLeftStatus("");
+        return;
+      }
+
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.questions) || parsed.questions.length === 0) {
+        showQuizError("Quiz JSON did not contain a non-empty 'questions' array.");
+        showLeftStatus("");
+        return;
+      }
+
+      if (parsed.questions.length > questionCount) {
+        parsed.questions = parsed.questions.slice(0, questionCount);
+      }
+
+      currentQuiz = parsed;
+      currentIndex = 0;
+      score = 0;
+      answered.clear();
+
+      emptyState.style.display = "none";
+      quizContent.style.display = "block";
+      quizMetaBadge.textContent = quizLabel;
+      quizMetaBadge.className = "badge badge-strong";
+
+      renderQuizQuestion();
+      showLeftStatus(
+        '<div class="loading"><div class="spinner"></div><span>Quiz generated successfully! Scroll / look right to attempt it.</span></div>'
+      );
+      setTimeout(() => showLeftStatus(""), 2500);
+    } catch (err) {
+      console.error(err);
+      showQuizError("Network or JavaScript error. See console for technical details.");
+    } finally {
+      generateBtn.disabled = false;
+    }
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (!currentQuiz) return;
+    currentIndex--;
+    renderQuizQuestion();
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (!currentQuiz) return;
+    currentIndex++;
+    renderQuizQuestion();
+  });
+
+  showExplanationBtn.addEventListener("click", () => {
+    if (!currentQuiz) return;
+    const qObj = currentQuiz.questions[currentIndex];
+    explanationBox.textContent = qObj.explanation || "No explanation provided.";
+    explanationBox.style.display = "block";
+  });
+
+  resetQuizBtn.addEventListener("click", () => {
+    if (!currentQuiz) return;
+    score = 0;
+    answered.clear();
+    scoreDisplay.textContent = "0";
+    renderQuizQuestion();
+    explanationBox.style.display = "none";
+    explanationBox.textContent = "";
+  });
+
+  // Initial UI
+  updateChapterUI();
+  resetQuizState();
+  updateModeButtons();
+  setMode("chapter");
+</script>
+</body>
+</html>
